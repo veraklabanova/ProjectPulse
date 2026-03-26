@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectPulse — PM Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Navigation -->
+  <nav class="topnav">
+    <div class="topnav-left">
+      <div class="logo">
+        <span class="logo-icon">&#9889;</span>
+        <span class="logo-text">ProjectPulse</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-view="dashboard">Přehled</button>
+        <button class="nav-tab" data-view="gamification">Tým &amp; Gamifikace</button>
+      </div>
+    </div>
+    <div class="topnav-right">
+      <button class="theme-toggle" id="themeToggle" title="Přepnout motiv">
+        <span class="theme-icon-dark">&#9790;</span>
+        <span class="theme-icon-light">&#9728;</span>
+      </button>
+      <div class="user-avatar" title="Jana Novotná — PM">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jana" alt="PM Avatar">
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== DASHBOARD VIEW ===================== -->
+  <main class="view active" id="view-dashboard">
+    <!-- Top Summary Row -->
+    <section class="summary-row">
+      <div class="summary-card">
+        <div class="summary-icon" style="background:var(--accent-blue)">&#128203;</div>
+        <div class="summary-info">
+          <span class="summary-value" id="totalProjects">7</span>
+          <span class="summary-label">Aktivní projekty</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon" style="background:var(--accent-green)">&#9989;</div>
+        <div class="summary-info">
+          <span class="summary-value" id="totalTasks">142</span>
+          <span class="summary-label">Celkem úkolů</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon" style="background:var(--accent-red)">&#128721;</div>
+        <div class="summary-info">
+          <span class="summary-value" id="totalBlockers">5</span>
+          <span class="summary-label">Blokátory</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon" style="background:var(--accent-orange)">&#9200;</div>
+        <div class="summary-info">
+          <span class="summary-value" id="totalDeadlines">3</span>
+          <span class="summary-label">Deadliny tento týden</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <section class="dashboard-grid">
+      <!-- Blockers Widget -->
+      <div class="widget widget-blockers">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#128680;</span> Blokované úkoly</h2>
+          <span class="badge badge-red" id="blockerCount">5</span>
+        </div>
+        <div class="widget-body" id="blockersList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Burn-down Chart -->
+      <div class="widget widget-burndown">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#128200;</span> Burn-down graf</h2>
+          <select class="filter-select" id="burndownFilter">
+            <option value="all">Všechny projekty</option>
+          </select>
+        </div>
+        <div class="widget-body">
+          <canvas id="burndownCanvas" width="600" height="260"></canvas>
+        </div>
+      </div>
+
+      <!-- Budget Overview -->
+      <div class="widget widget-budget">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#128176;</span> Přehled rozpočtu</h2>
+        </div>
+        <div class="widget-body" id="budgetList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Timeline / Deadlines -->
+      <div class="widget widget-timeline">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#128197;</span> Blížící se deadliny</h2>
+        </div>
+        <div class="widget-body" id="timelineList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Projects Overview -->
+      <div class="widget widget-projects">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#128188;</span> Přehled projektů</h2>
+          <button class="action-btn" disabled title="Připravujeme pro budoucí verzi" style="opacity:0.45;cursor:not-allowed;font-size:0.75rem;">&#128229; Import z Excelu / Jiry</button>
+        </div>
+        <div class="widget-body" id="projectsList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Gamification Mini Widget on Dashboard -->
+      <div class="widget widget-gamification-mini">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#127942;</span> Týmové highligthy</h2>
+          <button class="btn-link" data-view="gamification">Zobrazit vše &rarr;</button>
+        </div>
+        <div class="widget-body">
+          <div class="mini-jumper" id="miniLeaderboardPreview">
+            <!-- Populated by JS — top 3 from leaderboard -->
+          </div>
+          <div class="mini-help" id="miniHelp">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== GAMIFICATION VIEW ===================== -->
+  <main class="view" id="view-gamification">
+    <section class="gamification-grid">
+      <!-- Leaderboard -->
+      <div class="widget widget-leaderboard">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#127942;</span> Žebříček</h2>
+        </div>
+        <div class="widget-body" id="leaderboard">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Lending a Helping Hand -->
+      <div class="widget widget-helping">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#129309;</span> Podej pomocnou ruku</h2>
+          <span class="subtitle">Tito kolegové by ocenili vaši pomoc!</span>
+        </div>
+        <div class="widget-body" id="helpingList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Penalizovaní — prostor pro tým potřebující podporu -->
+      <div class="widget widget-penalized">
+        <div class="widget-header">
+          <h2><span class="widget-icon">&#9888;</span> Zóna pozornosti</h2>
+          <span class="subtitle">Členové s penalizací — pozdní hlášení blokerů nebo překročení termínů</span>
+        </div>
+        <div class="widget-body" id="penalizedList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== TASK SIDE PANEL ===================== -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="side-panel" id="sidePanel">
+    <div class="panel-header">
+      <div class="panel-title-row">
+        <span class="panel-task-id" id="panelTaskId">TSK-001</span>
+        <h3 class="panel-title" id="panelTitle">Název úkolu</h3>
+      </div>
+      <button class="panel-close" id="panelClose">&times;</button>
+    </div>
+
+    <div class="panel-status-bar" id="panelStatusBar">
+      <button class="status-btn" data-status="todo">K udělání</button>
+      <button class="status-btn" data-status="in-progress">Rozpracováno</button>
+      <button class="status-btn active-status" data-status="blocked">Blokováno</button>
+      <button class="status-btn" data-status="done">Hotovo</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- Meta -->
+      <div class="panel-meta">
+        <div class="meta-item">
+          <span class="meta-label">Řešitel</span>
+          <div class="meta-value" id="panelAssignee">
+            <img class="avatar-sm" src="" alt=""> <span></span>
+          </div>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Projekt</span>
+          <span class="meta-value" id="panelProject">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Deadline</span>
+          <span class="meta-value" id="panelDeadline">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Priorita</span>
+          <span class="meta-value" id="panelPriority">—</span>
+        </div>
+      </div>
+
+      <!-- Nahlásit bloker button -->
+      <button class="btn-help" id="btnAskHelp">
+        <span>&#128680;</span> Nahlásit bloker
+      </button>
+
+      <!-- Description -->
+      <div class="panel-section">
+        <h4>Popis</h4>
+        <div class="panel-description" id="panelDescription">—</div>
+      </div>
+
+      <!-- Acceptance Criteria -->
+      <div class="panel-section">
+        <h4>Akceptační kritéria</h4>
+        <ul class="criteria-list" id="panelCriteria">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="panel-actions">
+        <button class="action-btn" title="Přidat přílohu">&#128206; Příloha</button>
+        <button class="action-btn" title="Změnit deadline">&#128197; Deadline</button>
+        <button class="action-btn" title="Přeřadit">&#128100; Přeřadit</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Points Earned Toast -->
+  <div class="toast" id="pointsToast">
+    <span class="toast-icon">&#127775;</span>
+    <span class="toast-text">+10 bodů! Skvělá práce!</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

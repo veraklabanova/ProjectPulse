@@ -1,0 +1,4 @@
+.claude/
+*.docx
+*.pdf
+node_modules/
